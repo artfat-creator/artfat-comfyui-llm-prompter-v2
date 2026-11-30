@@ -469,6 +469,16 @@ INSTRUCTION_PRESETS = {
         "(no photographer, no phone). Keep both faces, hair and body shapes exactly as in their pictures. Output only "
         "the prompt."
     ),
+    # ---- MiniMax H3-Image text-to-image, 27 Nov. Pair with system preset H3_Image_T2I_Writer.txt
+    # (format from MiniMax's model card + the official PE expander task prompt).
+    "H3I_T2I_Photo (brief only, no pictures)": (
+        "Write the H3-Image text-to-image caption for the brief. No pictures are given: invent a "
+        "concrete, believable person, place and light that fit the brief, and describe the whole "
+        "frame. Open with 'The image is a candid vertical smartphone photograph taken ...', give the "
+        "camera-relative body orientation and the pose joint by joint, every garment top and bottom "
+        "(or nude), the surroundings placed by image position, and end with the light direction and "
+        "the phone-camera look. 180-320 words. Output only the caption."
+    ),
     "PH3_Person1_Pose2 (person Im1 + pose Im2)": (
         "Write the P-H3 edit prompt for the brief. <Image 1> is the person (canvas): her face, hair, "
         "body and outfit stay. <Image 2> only shows the POSE to copy. Open with 'Edit <Picture 1>.' "

@@ -430,6 +430,7 @@ function swPairFor(node, name) {
         left.classList.toggle("on", !isRight);
         right.classList.toggle("on", isRight);
     };
+    w.__alp2Paint = paint;   // lets autoRefMode() repaint the switch after it flips the value
     const set = (v) => {
         if (String(w.value) === String(v)) return;
         w.value = v;
@@ -1106,6 +1107,29 @@ function drawRefLinkNumbers(canvas, ctx) {
     }
 }
 
+// ---- REFERENCES auto-switch (27 Nov) -----------------------------------------------------------
+// The pool going from empty to non-empty flips REFERENCES to "edit"; going back to empty flips it
+// to "t2i". Only on that 0 <-> non-0 edge: a manual t2i with references in place (LLM-only
+// description) is left alone until the count crosses zero again. The first look after load only
+// records the count, so opening a saved workflow never changes its setting.
+function autoRefMode(node) {
+    let size;
+    try { size = refPoolInfo(node).size; } catch (e) { return; }
+    const prev = node.__alp2PrevRefSize;
+    node.__alp2PrevRefSize = size;
+    if (prev === undefined) return;
+    let want = null;
+    if (prev === 0 && size > 0) want = "edit";
+    else if (prev > 0 && size === 0) want = "t2i";
+    if (!want) return;
+    const w = W(node, "ref_mode");
+    if (!w || String(w.value) === want) return;
+    w.value = want;
+    if (w.callback) { try { w.callback(w.value); } catch (e) {} }
+    if (w.__alp2Paint) { try { w.__alp2Paint(); } catch (e) {} }
+    if (node.setDirtyCanvas) node.setDirtyCanvas(true, true);
+}
+
 // ---- global patches -----------------------------------------------------------------------
 // canvas.drawConnections and app.graphToPrompt are SHARED. The SatoDive Minimax-H3 pack patches
 // both and may load before or after us, so: keep whatever was there, always call it, guard with
@@ -1125,6 +1149,8 @@ function patchCanvasForRefLinks() {
             const target = ctx || this.bgctx || this.ctx;
             if (target) drawRefInWires(this, target);
             if (target) drawRefLinkNumbers(this, target);
+            const g = this.graph || app.graph;
+            for (const n of (g && g._nodes) || []) if (isPrompterV2(n)) autoRefMode(n);
         } catch (e) {}
         return result;
     };
