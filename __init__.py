@@ -1,3 +1,4 @@
+from . import memory_guard  # noqa: F401  guards a ComfyUI core free_memory race (see memory_guard.py)
 from .image_nodes import NODE_CLASS_MAPPINGS as _PROMPTER_NODES, NODE_DISPLAY_NAME_MAPPINGS as _PROMPTER_NAMES
 from .refs_splitter import NODE_CLASS_MAPPINGS as _SPLITTER_NODES, NODE_DISPLAY_NAME_MAPPINGS as _SPLITTER_NAMES
 
