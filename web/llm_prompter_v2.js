@@ -321,6 +321,21 @@ const TA_HEIGHT = {
     brief: 200, scene: 190, action: 260,
     system_prompt: 90, instruction: 106, ref_description: 106,
 };
+// Height the panel's CONTENT needs (bottom of the lowest visible child + border), not root.scrollHeight.
+// The Vue node renderer stretches the panel to its container (flex-1), so scrollHeight grows with the
+// container itself: getHeight -> taller container -> taller scrollHeight -> ... the node grew forever.
+// offsetTop/offsetHeight ignore the canvas zoom transform, so the value is in CSS pixels at any zoom.
+function panelContentHeight(root) {
+    let bottom = 0;
+    for (const c of root.children) {
+        if (!c.offsetHeight) continue; // hidden tab / panel
+        const top = c.offsetParent === root ? c.offsetTop
+            : (c.offsetParent && c.offsetParent === root.offsetParent ? c.offsetTop - root.offsetTop : c.offsetTop);
+        bottom = Math.max(bottom, top + c.offsetHeight);
+    }
+    return bottom ? Math.ceil(bottom) + 2 + 8 : 480; // + 1px border top/bottom + the old 8 px slack
+}
+
 // A box the user drags keeps its height: saved in node.properties, so in the workflow file.
 function keepHeight(node, name, el) {
     const saved = node.properties && node.properties.alp2_heights && node.properties.alp2_heights[name];
@@ -2634,7 +2649,7 @@ function buildUI(node) {
     node.addDOMWidget("alp2_ui", "alp2", root, {
         getValue() { return ""; },
         setValue() {},
-        getHeight() { return root.scrollHeight ? root.scrollHeight + 8 : 480; },
+        getHeight() { return panelContentHeight(root); },
     });
 
     // Preset auto-fill from this pack's own routes (/artfat_llm_v2/...). The sibling packs use
